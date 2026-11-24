@@ -85,13 +85,15 @@ server → viewer : PeerInfo{target, rendezvous{token, peer_key: host_key, peer_
 ```
 `peer_addrs` contains the observed (server-reflexive) address first, followed by the peer's local addresses. `token` is 128 random bits and is valid for 60 s.
 
-The server answers `Error{Offline | NotFound | RateLimited}` if it cannot broker the connection.
+If the server cannot broker the connection it answers `ConnectFailed{target, code: Offline | NotFound | RateLimited}`.
+
+In `Welcome`, a `relay_addr` with an unspecified IP (`0.0.0.0`) means the relay runs on the same host as the rendezvous server, at the given port.
 
 ### 4.2 Establishing the path
 Both sides do the following at the same time:
 
 1. Send `Punch{token}` to every address in `peer_addrs` every 200 ms. Reply to every `Punch` received with `PunchAck`.
-2. Start a QUIC connection with ALPN `nxp-p2p/1` towards the peer's addresses. Each side is QUIC client and QUIC server at once. If two connections come up, the one initiated by the side with the **lower fingerprint** is kept and the other is closed.
+2. The **viewer** starts a QUIC connection (ALPN `nxp-p2p/1`) to every candidate address of the host in parallel. It keeps the first one that completes and closes the rest. The host never dials; its `Punch` packets open its own NAT for the viewer's packets.
 3. If no connection is up after 3 s, both send `RelayBind{token, role}` to `relay_addr`. Once `RelayBound{paired: true}` arrives, the viewer opens QUIC to `relay_addr`. The relay forwards UDP payloads between the two bound addresses **unmodified**. QUIC keeps both encryption and authentication end-to-end.
 
 The peer key from the server (`peer_key`) is only a hint. The QUIC peer certificate MUST match it, and it is then authenticated via §5.

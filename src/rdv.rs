@@ -60,7 +60,8 @@ pub enum ServerMsg {
         device_id: DeviceId,
         /// The client's address as observed by the server (server-reflexive).
         observed_addr: SocketAddr,
-        /// UDP address of the relay service.
+        /// UDP address of the relay service. An unspecified IP (`0.0.0.0`)
+        /// means "the same host as the rendezvous server".
         relay_addr: SocketAddr,
     },
     Registered,
@@ -73,6 +74,11 @@ pub enum ServerMsg {
     IncomingPeer {
         from: DeviceId,
         rendezvous: Rendezvous,
+    },
+    /// Reply to `Connect` when the server cannot broker the connection.
+    ConnectFailed {
+        target: DeviceId,
+        code: ErrorCode,
     },
     Presence {
         online: Vec<DeviceId>,
@@ -166,6 +172,10 @@ mod tests {
             ServerMsg::IncomingPeer {
                 from: DeviceId(987_654_321),
                 rendezvous: rv,
+            },
+            ServerMsg::ConnectFailed {
+                target: DeviceId(123_456_789),
+                code: ErrorCode::Offline,
             },
             ServerMsg::Presence { online: vec![] },
             ServerMsg::Pong { seq: 9 },

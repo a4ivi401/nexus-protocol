@@ -11,6 +11,7 @@
 //! - [`auth`]: channel-bound PAKE (SPAKE2) peer authentication
 //! - [`mux`]: non-QUIC service packets sharing the same UDP socket (punch / relay)
 //! - [`wol`]: Wake-on-LAN magic packets
+//! - `tls` (feature `quic`): device identities and pinning TLS configs
 #![forbid(unsafe_code)]
 
 pub mod auth;
@@ -20,6 +21,8 @@ pub mod identity;
 pub mod mux;
 pub mod p2p;
 pub mod rdv;
+#[cfg(feature = "quic")]
+pub mod tls;
 pub mod wol;
 
 /// Protocol version carried in every `Hello`. Bumped on incompatible changes.

@@ -1,16 +1,20 @@
 [package]
 name = "nexus-proto"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Nexus Protocol (NXP): wire format, framing and channel-bound PAKE for Nexus Remote"
 rust-version = "1.85"
 
 [dependencies]
+anyhow = { version = "1.0.105", optional = true }
 hkdf = "0.13.0"
 hmac = "0.13.0"
 postcard = { version = "1.2.0", features = ["use-std"] }
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"], optional = true }
 rand = "0.10.4"
+rcgen = { version = "0.14.10", optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging"], optional = true }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_bytes = "0.11.19"
 sha2 = "0.11.1"
@@ -18,10 +22,14 @@ spake2 = "0.4.0"
 subtle = "2.6.1"
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["io-util"], optional = true }
+x509-parser = { version = "0.18.1", optional = true }
 zeroize = "1.9.2"
 
 [features]
 tokio = ["dep:tokio"]
+# TLS/QUIC helpers shared by client and server: device identities as
+# self-signed Ed25519 certs, pinning verifiers, channel binding.
+quic = ["tokio", "dep:anyhow", "dep:quinn", "dep:rustls", "dep:rcgen", "dep:x509-parser"]
 
 [dev-dependencies]
 tokio = { version = "1.54.1", features = ["macros", "rt", "io-util"] }
