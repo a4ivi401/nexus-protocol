@@ -150,6 +150,15 @@ pub enum Control {
     Disconnect {
         reason: String,
     },
+    // ---- appended in v0.3: OPAQUE password auth (see crate::password) ----
+    AuthPasswordChallenge {
+        #[serde(with = "serde_bytes")]
+        msg: Vec<u8>,
+    },
+    AuthPasswordFinish {
+        #[serde(with = "serde_bytes")]
+        msg: Vec<u8>,
+    },
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]

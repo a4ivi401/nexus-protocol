@@ -118,7 +118,7 @@ When the host's send queue grows, the host resets the current video stream, open
 ### 5.2 Hello and authentication
 Both sides first send `Hello{proto, role, name}`. Then the viewer chooses a method:
 
-**OneTimeCode / Password** — SPAKE2 over Ed25519 with a channel binding:
+**OneTimeCode** — SPAKE2 over Ed25519 with a channel binding:
 
 ```
 exporter   = TLS-Exporter("EXPORTER-nxp-auth-v1", "", 32)
@@ -140,9 +140,20 @@ The MACs are compared in constant time. A man-in-the-middle necessarily terminat
 Each attempt gives an active attacker exactly one online guess.
 
 - One-time codes are 8 Crockford base32 characters (40 bits). They are single-use and expire after 10 min.
-- Permanent passwords move to OPAQUE in v2, so the host stores no password-equivalent.
 
-**TrustedKey** — the host has previously pinned this viewer's key after a successful PAKE. It sends `AuthOk` without PAKE messages. A host MAY additionally require a password (2FA).
+**Password** (unattended access) — OPAQUE (RFC 9807) with ristretto255, 3DH/SHA-512 and Argon2id as the key-stretching function. The host stores only the OPAQUE registration record, never the password or a password-equivalent. Passwords are at least 10 characters, so a password can never be mistaken for a one-time code.
+
+```
+context = "nxp-opaque-v1" ‖ exporter ‖ host_fp ‖ viewer_fp
+viewer → host : AuthStart{method: Password, msg: KE1}
+host → viewer : AuthPasswordChallenge{msg: KE2}
+viewer → host : AuthPasswordFinish{msg: KE3}
+host → viewer : AuthOk | AuthDenied
+```
+
+The OPAQUE `context` provides the channel binding, so a man-in-the-middle fails the key confirmation exactly as with SPAKE2. Failures count towards the same lockout.
+
+**TrustedKey** — the host user has marked this viewer's key as trusted after an earlier successful session. TLS already proved possession of the key, so the host sends `AuthOk` (or asks for consent, per its policy) without any PAKE messages. Per trusted device, a host MAY require the password as well (2FA). In that case it answers `TrustedKey` with `AuthDenied{MethodDisabled}`, and the viewer must use `Password`.
 
 Host policy requirements:
 - After 5 consecutive failures from any source, the host locks out with exponential backoff (`AuthDenied{Locked{retry_after_secs}}`).

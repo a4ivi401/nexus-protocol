@@ -11,6 +11,7 @@
 //! - [`auth`]: channel-bound PAKE (SPAKE2) peer authentication
 //! - [`mux`]: non-QUIC service packets sharing the same UDP socket (punch / relay)
 //! - [`wol`]: Wake-on-LAN magic packets
+//! - `password` (feature `opaque`): OPAQUE for unattended-access passwords
 //! - `tls` (feature `quic`): device identities and pinning TLS configs
 #![forbid(unsafe_code)]
 
@@ -20,6 +21,8 @@ pub mod frame;
 pub mod identity;
 pub mod mux;
 pub mod p2p;
+#[cfg(feature = "opaque")]
+pub mod password;
 pub mod rdv;
 #[cfg(feature = "quic")]
 pub mod tls;
