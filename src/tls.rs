@@ -70,6 +70,11 @@ impl Identity {
         Ok((id, true))
     }
 
+    /// The private key as PKCS#8 DER, for storing in a key store.
+    pub fn to_pkcs8(&self) -> Zeroizing<Vec<u8>> {
+        self.pkcs8.clone()
+    }
+
     pub fn public(&self) -> PublicKey {
         self.public
     }

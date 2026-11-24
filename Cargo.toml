@@ -1,6 +1,6 @@
 [package]
 name = "nexus-proto"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Nexus Protocol (NXP): wire format, framing and channel-bound PAKE for Nexus Remote"
