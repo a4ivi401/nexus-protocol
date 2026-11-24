@@ -175,9 +175,16 @@ A host reports the MAC addresses of its wake-capable interfaces in `HostInfo.mac
 
 To wake a machine:
 - **Same LAN:** the viewer sends the magic packet (`FF×6 ‖ MAC×16 [‖ SecureOn(6)]`) itself, to UDP ports 9 and 7 on the limited and directed broadcast addresses.
-- **Remote:** the viewer connects to any *other* host in that LAN for which it holds the `wake` permission and sends `WakeRequest{mac}`. That host broadcasts the packet and answers `WakeResult`.
+- **Remote:** the viewer connects to any *other* host in the target's LAN (a "wake relay") and sends `WakeRequest{mac, secure_on}`. That host broadcasts the packet and answers `WakeResult{mac, sent}`.
 
-The rendezvous server never sends WoL packets.
+Requirements on the relay host:
+- the session must carry `Permissions.wake`. Hosts grant it per trusted device, in the consent dialog, or implicitly to unattended sessions that may also control the computer;
+- a trusted device can be given **only** `wake` (no `view`, no `control`) and no consent prompt. The viewer connects, sends the requests, and disconnects without any video being sent;
+- the relay MUST refuse non-unicast MACs and SHOULD rate-limit (the reference host allows 10 requests per 5 minutes) and record each request in its audit log. `WakeResult{sent: false}` covers a missing permission, the rate limit and a send failure alike.
+
+The rendezvous server never sends WoL packets: it is not on the target's LAN.
+
+After waking, the viewer polls for the target to come online: `Presence` on the rendezvous connection, or mDNS on the local network.
 
 ## 6. Versioning
 - `PROTO_VERSION` appears in rendezvous `Hello` and peer `Hello`. A mismatch gets `Error{ProtocolVersion}` / `Disconnect`.
