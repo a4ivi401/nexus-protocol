@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "nexus-proto"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "anyhow",
  "hkdf 0.13.0",

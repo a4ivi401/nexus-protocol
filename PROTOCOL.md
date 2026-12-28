@@ -186,6 +186,18 @@ The rendezvous server never sends WoL packets: it is not on the target's LAN.
 
 After waking, the viewer polls for the target to come online: `Presence` on the rendezvous connection, or mDNS on the local network.
 
+### 5.5 Clipboard
+`Clipboard{text}` carries UTF-8 text in either direction on the control stream. It needs `Permissions.clipboard`; without it both sides ignore the message.
+
+- A side sends its clipboard only when it **changes during the session**. What was copied before the session started is never sent.
+- Text longer than 512 KiB is not sent.
+- After applying a received text, a side must not echo it back.
+
+### 5.6 Quality and congestion
+`SetQuality{max_fps, max_bitrate_kbps}` states the viewer's upper limits. The host clamps them to what it supports (reference host: 1–60 fps, 300–20000 kbit/s).
+
+Below that limit the host adapts the encoder bitrate to the network by itself. It should keep little unsent video buffered, because buffered video is latency.
+
 ## 6. Versioning
 - `PROTO_VERSION` appears in rendezvous `Hello` and peer `Hello`. A mismatch gets `Error{ProtocolVersion}` / `Disconnect`.
 - The ALPN suffix (`/1`) changes only for a complete break of the transport layout.
