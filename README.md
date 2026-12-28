@@ -6,7 +6,7 @@ Wire protocol (NXP) shared by [nexus-remote-client](https://github.com/a4ivi401/
 - Crate: `nexus-proto` (`#![forbid(unsafe_code)]`)
 
 ```toml
-nexus-proto = { git = "https://github.com/a4ivi401/nexus-protocol", tag = "v0.3.2", features = ["tokio"] }
+nexus-proto = { git = "https://github.com/a4ivi401/nexus-protocol", tag = "v0.3.3", features = ["tokio"] }
 ```
 
 ```bash

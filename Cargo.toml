@@ -1,11 +1,11 @@
 [package]
 name = "nexus-proto"
-version = "0.3.2"
+version = "0.3.3"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/a4ivi401/nexus-protocol"
 description = "Nexus Protocol (NXP): wire format, framing and channel-bound PAKE for Nexus Remote"
-rust-version = "1.85"
+rust-version = "1.88"
 
 [dependencies]
 anyhow = { version = "1.0.105", optional = true }

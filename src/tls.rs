@@ -113,7 +113,11 @@ fn write_private(path: &Path, data: &[u8]) -> Result<()> {
 }
 
 fn provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    // Deprecated only for its lack of post-quantum key exchange. aws-lc-rs has
+    // it, but needs a C toolchain and CMake on every platform we build for.
+    #[allow(deprecated)]
+    let p = rustls::crypto::ring::default_provider();
+    Arc::new(p)
 }
 
 /// Extract the raw Ed25519 public key from a certificate.
